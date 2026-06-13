@@ -2,13 +2,13 @@
 
 ## TODO
 
-- [ ] 6. Install Wails CLI and scaffold project from vanilla template
-- [ ] 7. Create render.go with Markdown → HTML pipeline (gomarkdown + Chroma + Bluemonday)
-- [ ] 8. Create app.go with App struct, OpenFile(), ToggleTheme() and bound methods
-- [ ] 9. Create main.go with Wails configuration and asset embedding
-- [ ] 10. Create frontend (index.html, app.js, style.css) with open button, content display, theme toggle
-- [ ] 11. Build and test the application with wails dev
-- [ ] 12. Upload design doc bundle to reMarkable
+- [x] 6. Install Wails CLI and scaffold project from vanilla template
+- [x] 7. Create render.go with Markdown → HTML pipeline (gomarkdown + Chroma + Bluemonday)
+- [x] 8. Create app.go with App struct, OpenFile(), ToggleTheme() and bound methods
+- [x] 9. Create main.go with Wails configuration and asset embedding
+- [x] 10. Create frontend (index.html, app.js, style.css) with open button, content display, theme toggle
+- [x] 11. Build and test the application with wails dev
+- [x] 12. Upload design doc bundle to reMarkable
 
 ## DONE
 

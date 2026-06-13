@@ -89,3 +89,82 @@ The user needs a complete, self-contained technical document covering all aspect
 - Ticket path: `ttmp/2026/06/13/WAILS-MD-001--wails-markdown-renderer-demo-application/`
 - Source documents: 11 files, ~110KB total
 - Design doc: ~58KB
+
+## Step 2: Scaffold and Build the Wails Application
+
+Implemented the full application code: render.go, app.go, main.go, frontend files. Built successfully with Wails v2.12.0 using `webkit2_41` build tag (requires `libwebkit2gtk-4.1-dev` and `libsoup-3.0-dev` on Linux).
+
+### Prompt Context
+
+**User prompt (verbatim):** (same as Step 1)
+
+**Assistant interpretation:** Implement the Wails Markdown viewer application code, build it, and test it.
+
+**Inferred user intent:** Get a working desktop application that can open and render Markdown files.
+
+**Commit (code):** 3824250 — "Scaffold Wails application: render.go, app.go, main.go, frontend, tests"
+
+### What I did
+
+- Installed Wails CLI v2.12.0
+- Created Go module with dependencies (wails v2, gomarkdown, chroma v2, bluemonday)
+- Implemented render.go: Markdown→HTML pipeline with gomarkdown parser, Chroma syntax highlighting via RenderNodeHook, Bluemonday sanitization
+- Implemented app.go: App struct with OpenFile, OpenFileAtPath, ToggleTheme, GetTheme, GetCurrentFile, GetRecentFiles
+- Implemented main.go: Wails configuration with embed.FS and Bind
+- Created frontend/dist/: index.html, app.js, style.css (vanilla JS, GitHub-like styling, light/dark themes)
+- Wrote 7 unit tests in render_test.go (all passing)
+- Created testdata/sample.md for integration testing
+- Built successfully: 12.7MB binary
+
+### Why
+
+The user asked to implement the application. This is the core implementation step.
+
+### What worked
+
+- `go mod tidy` and `go build ./...` caught dependency issues early
+- Unit tests for the rendering pipeline caught the Bluemonday `target` attribute stripping issue
+- Build with `-tags webkit2_41` worked once dev packages were installed
+
+### What didn't work
+
+- First build attempt failed: `libwebkit2gtk-4.0-dev` not installed. Fixed by installing `libwebkit2gtk-4.1-dev` + `libsoup-3.0-dev` and using the `webkit2_41` build tag.
+- Open button didn't work in the running app: the frontend used ES module `import` syntax in a regular `<script>` tag, and the Wails bindings weren't accessible.
+
+### What I learned
+
+- Wails v2.12 supports `webkit2_41` build tag for webkit2gtk-4.1 (newer Linux distros)
+- For vanilla JS frontends, use `window['go']['main']['App'][method]()` directly instead of `import` — Wails injects these into the WebView global scope
+- Must wait for `window.go` to be available before calling Go methods from JS
+- `frontend/dist/` is the actual source directory for vanilla JS (no build step), so it should NOT be in .gitignore
+
+### What was tricky to build
+
+- The Wails binding injection timing: `window.go` is not available immediately when the page loads. Solved by dynamically loading `app.js` after polling for `window.go` availability.
+- Bluemonday strips `target="_blank"` by default — had to add `policy.AllowAttrs("target").OnElements("a")` to the sanitization policy.
+
+### What warrants a second pair of eyes
+
+- The dynamic script loading approach in index.html (polling for window.go) is functional but not elegant. A proper solution would use the Wails runtime's ready event.
+- The Bluemonday policy should be reviewed for completeness — are we allowing too much or too little?
+
+### What should be done in the future
+
+- Replace the polling-based script loading with Wails runtime events
+- Add proper drag-and-drop file support using Wails FileDrop events
+- Persist recent files to disk
+- Test on macOS and Windows
+
+### Code review instructions
+
+- Check `frontend/dist/app.js` for correct window.go method calls
+- Check `render.go` Bluemonday policy for security
+- Run `go test -v ./...` to verify all tests pass
+- Run `wails build -s -tags webkit2_41` to verify build
+
+### Technical details
+
+- Build command: `wails build -s -tags "webkit2_41"`
+- Binary size: 12.7MB
+- Build time: ~3s (incremental), ~29s (first build)
+- Required packages: `libwebkit2gtk-4.1-dev`, `libsoup-3.0-dev`
