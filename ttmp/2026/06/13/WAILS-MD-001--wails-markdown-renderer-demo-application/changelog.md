@@ -25,3 +25,12 @@ Step 2: Application scaffolded and built successfully (commit 3824250, 2c9d2c1).
 - /home/manuel/code/wesen/2026-06-13--wails-demo/main.go — Wails v2 entry point
 - /home/manuel/code/wesen/2026-06-13--wails-demo/render.go — Markdown rendering pipeline with Chroma+Bluemonday
 
+
+## 2026-06-13
+
+Step 3: Added Chroma CSS (light+dark), uploaded to reMarkable /ai/2026/06/13/WAILS-MD-001
+
+### Related Files
+
+- /home/manuel/code/wesen/2026-06-13--wails-demo/frontend/dist/chroma.css — Generated Chroma syntax highlighting CSS
+

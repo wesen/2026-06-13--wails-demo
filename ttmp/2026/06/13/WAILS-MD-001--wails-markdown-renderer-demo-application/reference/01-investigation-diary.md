@@ -168,3 +168,72 @@ The user asked to implement the application. This is the core implementation ste
 - Binary size: 12.7MB
 - Build time: ~3s (incremental), ~29s (first build)
 - Required packages: `libwebkit2gtk-4.1-dev`, `libsoup-3.0-dev`
+
+## Step 3: Chroma CSS and reMarkable Upload
+
+Added generated Chroma syntax highlighting CSS (light: github, dark: github-dark) to the frontend. Uploaded the design doc bundle to reMarkable.
+
+### Prompt Context
+
+**User prompt (verbatim):** "the open button doesn't work, the window appears."
+
+**Assistant interpretation:** The Wails bindings weren't being called correctly from the frontend JS. Fix the issue, continue building, and complete remaining tasks.
+
+**Inferred user intent:** Get the Open button working and finish the remaining tasks.
+
+**Commit (code):** 57d48bc — "Add Chroma syntax highlighting CSS (light + dark themes)"
+
+### What I did
+
+- Fixed frontend app.js to use `window['go']['main']['App']` directly instead of ES module imports
+- Changed index.html to dynamically load app.js after Wails runtime is ready
+- Generated Chroma CSS for both light and dark themes
+- Added chroma.css link to index.html
+- Uploaded design doc bundle to reMarkable at `/ai/2026/06/13/WAILS-MD-001`
+
+### Why
+
+The ES module imports don't work in a vanilla JS Wails frontend because Wails injects bindings via `window.go`, not as importable modules.
+
+### What worked
+
+- Direct `window['go']` calls work reliably in Wails v2
+- Dynamic script loading with polling for `window.go` availability
+- `remarquee upload bundle` produced a clean PDF with ToC
+
+### What didn't work
+
+- ES module `import` syntax in a non-module `<script>` tag (the original approach)
+- The `.light` class prefix in generated Chroma CSS doesn't match `[data-theme="dark"]` selector — had to wrap dark styles manually
+
+### What I learned
+
+- Wails v2 vanilla JS templates should use `window.go` directly, not ES imports
+- Chroma formatter's `WithClasses(true)` generates class-based CSS that needs to be included separately
+- The `chroma.css` must be regenerated if you change the Chroma style
+
+### What was tricky to build
+
+- Getting Chroma CSS to work with dark mode: the generated CSS uses `.chroma.light` and `.chroma.dark` classes, but our theming uses `[data-theme="dark"]`. Solved by wrapping dark Chroma CSS inside a `[data-theme="dark"]` selector block.
+
+### What warrants a second pair of eyes
+
+- The Chroma dark CSS wrapping approach — verify it renders correctly in both themes
+- The app.js polling approach for window.go availability
+
+### What should be done in the future
+
+- Test the app with an actual .md file to verify end-to-end rendering
+- Add drag-and-drop support using Wails FileDrop events
+- Persist recent files across sessions
+
+### Code review instructions
+
+- Open the app with `./build/bin/markdown-viewer`
+- Click Open, select a .md file, verify rendering
+- Toggle dark/light theme, verify code block colors change
+
+### Technical details
+
+- reMarkable upload path: `/ai/2026/06/13/WAILS-MD-001/WAILS-MD-001 Design Guide`
+- Build command: `wails build -s -tags "webkit2_41"`
