@@ -309,3 +309,64 @@ These features make the app feel like a real desktop application rather than a d
 - Recent files stored at: `~/.config/markdown-viewer/recent.json`
 - File drop uses: `DragAndDrop.EnableFileDrop: true` + `OnFileDrop` callback
 - Events: Go emits `file-opened` with `{html, path, title}` payload
+
+## Step 5: Fix Menu and Keyboard Shortcuts
+
+The menu callbacks called `app.OpenFile()` but discarded the returned HTML — the frontend never saw the result. Keyboard shortcuts (Ctrl+O) were intercepted by the menu system and also produced no visible effect.
+
+### Prompt Context
+
+**User prompt (verbatim):** "menu and keyboard shortcuts don't work"
+
+**Assistant interpretation:** The File > Open menu item and Ctrl+O shortcut don't update the UI when triggered.
+
+**Inferred user intent:** Make the menu and keyboard shortcuts actually open and render files.
+
+**Commit (code):** 292a51e — "Fix menu and keyboard shortcuts: emit events from Go to frontend"
+
+### What I did
+
+- Changed menu callbacks to emit Wails events (`file-opened`, `file-error`, `theme-changed`, `close-file`) instead of discarding return values
+- Frontend now listens for these events via `runtime.EventsOn()` in addition to the existing `file-opened` handler
+- Added `currentFileTitle()` helper method to app.go
+
+### Why
+
+In Wails v2, menu callbacks run in Go but cannot directly update the DOM. The only way to communicate results back to the frontend is via events. The original code called `app.OpenFile()` and threw away the HTML string it returned.
+
+### What worked
+
+- `wailsruntime.EventsEmit(ctx, "file-opened", data)` from menu callbacks
+- Frontend `runtime.EventsOn("file-opened", callback)` receives the data and updates the UI
+
+### What didn't work
+
+- Calling `app.OpenFile()` in a menu callback without emitting the result — the HTML was computed in Go but never displayed
+
+### What I learned
+
+- Wails v2 menu callbacks MUST emit events to communicate results to the frontend — there is no other way to update the DOM from a menu callback
+- When a menu item claims a keyboard shortcut (e.g., Ctrl+O), it intercepts the keystroke at the native level before JS can handle it. So the menu callback is the ONLY handler for that shortcut.
+
+### What was tricky to build
+
+- The disconnect between Go-side menu callbacks and JS-side DOM updates is a fundamental Wails v2 pattern that isn't immediately obvious from the docs.
+
+### What warrants a second pair of eyes
+
+- Verify that the event names match between Go (EventsEmit) and JS (EventsOn)
+
+### What should be done in the future
+
+- Consider extracting event names into constants shared between Go and JS
+
+### Code review instructions
+
+- Run the app, use Ctrl+O to open a file — it should render
+- Use File > Open from the menu — it should render
+- Use View > Toggle Theme — UI should switch
+
+### Technical details
+
+- Events used: `file-opened`, `file-error`, `theme-changed`, `close-file`
+- Event payloads: `file-opened` = `{html, path, title}`, `file-error` = string, `theme-changed` = string
