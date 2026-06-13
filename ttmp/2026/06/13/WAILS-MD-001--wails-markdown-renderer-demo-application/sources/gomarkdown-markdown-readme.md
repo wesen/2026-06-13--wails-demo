@@ -1,3 +1,8 @@
+---
+title: "gomarkdown-markdown-readme"
+doc_type: source
+status: reference
+---
 ## Markdown Parser and HTML Renderer for Go
 
 [![pkg.go.dev](https://camo.githubusercontent.com/d912cda87cefc560059e0f379fb6455eb1669a06a0165c648dd06afb4220b041/68747470733a2f2f706b672e676f2e6465762f62616467652f6769746875622e636f6d2f676f6d61726b646f776e2f6d61726b646f776e)](https://pkg.go.dev/github.com/gomarkdown/markdown)

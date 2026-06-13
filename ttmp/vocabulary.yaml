@@ -5,6 +5,16 @@ topics:
       description: Backend services
     - slug: websocket
       description: WebSocket lifecycle & events
+    - slug: desktop-app
+      description: Desktop application development
+    - slug: frontend
+      description: Frontend web development
+    - slug: go
+      description: Go programming language
+    - slug: markdown
+      description: Markdown markup language
+    - slug: wails
+      description: Wails desktop framework
 docTypes:
     - slug: design-doc
       description: Structured rationale and architecture notes

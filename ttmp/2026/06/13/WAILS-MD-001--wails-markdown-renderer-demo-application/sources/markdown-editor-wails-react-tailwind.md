@@ -1,3 +1,8 @@
+---
+title: "markdown-editor-wails-react-tailwind"
+doc_type: source
+status: reference
+---
 ## Crafting a lightweight markdown editor
 
 ![](https://www.ersin.nz/public/writer-screenshot.png)

@@ -1,3 +1,8 @@
+---
+title: "advanced-markdown-processing-go"
+doc_type: source
+status: reference
+---
 ## Using gomarkdown/markdown library
 
 This article describes an advanced markdown processing in Go using [gomarkdown/markdown](https://github.com/gomarkdown/markdown) library.
