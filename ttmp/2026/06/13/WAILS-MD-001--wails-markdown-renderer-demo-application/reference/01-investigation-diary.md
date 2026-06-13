@@ -370,3 +370,63 @@ In Wails v2, menu callbacks run in Go but cannot directly update the DOM. The on
 
 - Events used: `file-opened`, `file-error`, `theme-changed`, `close-file`
 - Event payloads: `file-opened` = `{html, path, title}`, `file-error` = string, `theme-changed` = string
+
+## Step 6: Obsidian Vault Article and Push
+
+Wrote a 30KB technical deep-dive article in textbook style (no analogies) and pushed it to the go-go-parc Obsidian vault.
+
+### Prompt Context
+
+**User prompt (verbatim):** "write a detailed project report for the obsidian vault as a deep dive technical analysis blog post using a textbook writing style (no analogies, see skill). Commit and push the obsidian vault when done (go-go-parc vault)."
+
+**Assistant interpretation:** Write a comprehensive ARTICLE-style note in the Obsidian vault using textbook writing style (Peter Norvig: foundational prose, concrete examples, pseudocode, diagrams, no analogies, no hedging).
+
+**Inferred user intent:** Produce durable engineering knowledge about Wails v2 that outlives this specific project, and store it in the vault.
+
+### What I did
+
+- Read the textbook-authoring, obsidian-vault-writing, and obsidian-markdown skills
+- Read the ARTICLE exemplar (Go/Wasm Browser Playbook) for style matching
+- Wrote a 636-line, 30KB article covering: runtime architecture, Go-JS communication model, menu callback pattern, Markdown rendering pipeline, Chroma CSS, dark/light theming, file drop, build process, common failure modes, dependency analysis
+- Used Mermaid diagrams for architecture and pipeline visualization
+- Pushed to go-go-parc vault (commit c35df3d)
+
+### Why
+
+The user asked for a durable technical analysis article, not just a project status note.
+
+### What worked
+
+- The textbook-authoring skill's "no analogies" rule produced precise technical prose
+- Mermaid diagrams rendered well for the architecture and pipeline flows
+- The failure modes section captures non-obvious debugging knowledge
+
+### What didn't work
+
+- N/A (article written cleanly on first pass)
+
+### What I learned
+
+- The ARTICLE style is a better fit than PROJ for this content — the knowledge is reusable beyond the specific Markdown Viewer project
+- The "menu callbacks must emit events" pattern is the single most important non-obvious detail in Wails v2
+
+### What warrants a second pair of eyes
+
+- The article's explanation of the two-channel communication model (bound methods vs events) — verify it is clear enough for a new reader
+
+### What should be done in the future
+
+- Add a "Migrating to Wails v3" section when v3 reaches GA
+- Add Windows and macOS-specific notes when tested on those platforms
+
+### Code review instructions
+
+- Open the article in Obsidian: `ARTICLE - Wails v2 Desktop Applications - Technical Deep Dive`
+- Verify Mermaid diagrams render correctly
+- Check that the failure modes section matches your own experience
+
+### Technical details
+
+- Article path: `/home/manuel/code/wesen/go-go-golems/go-go-parc/Projects/2026/06/13/ARTICLE - Wails v2 Desktop Applications - Technical Deep Dive.md`
+- Article size: 30,265 bytes, 636 lines
+- Vault commit: c35df3d, pushed to origin/main

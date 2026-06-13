@@ -44,3 +44,12 @@ Step 4: Added file drop, persistent recent files, app menu, error display, Chrom
 - /home/manuel/code/wesen/2026-06-13--wails-demo/app.go — Added OnFileDrop
 - /home/manuel/code/wesen/2026-06-13--wails-demo/main.go — Added DragAndDrop
 
+
+## 2026-06-13
+
+Step 6: Wrote 30KB Obsidian vault article, pushed to go-go-parc (commit c35df3d)
+
+### Related Files
+
+- /home/manuel/code/wesen/go-go-golems/go-go-parc/Projects/2026/06/13/ARTICLE - Wails v2 Desktop Applications - Technical Deep Dive.md — Primary deliverable - durable engineering knowledge article
+
