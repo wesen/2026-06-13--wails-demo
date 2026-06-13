@@ -9,6 +9,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/menu/keys"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 //go:embed all:frontend/dist
@@ -47,26 +48,45 @@ func main() {
 }
 
 // createMenu builds the application menu bar with File and View menus.
+// Menu callbacks emit Wails events so the frontend can update the UI.
+// We cannot directly update the DOM from Go — the frontend must do that.
 func createMenu(app *App) *menu.Menu {
 	appMenu := menu.NewMenu()
 
 	// File menu
 	fileMenu := appMenu.AddSubmenu("File")
 	fileMenu.AddText("Open…", keys.CmdOrCtrl("o"), func(_ *menu.CallbackData) {
-		// The OpenFile method uses the Wails runtime file dialog,
-		// which requires the context. We emit an event that the
-		// frontend listens for and calls the bound Go method.
-		_, _ = app.OpenFile()
+		html, err := app.OpenFile()
+		if err != nil {
+			if app.ctx != nil {
+				wailsruntime.EventsEmit(app.ctx, "file-error", err.Error())
+			}
+			return
+		}
+		if html != "" {
+			if app.ctx != nil {
+				wailsruntime.EventsEmit(app.ctx, "file-opened", map[string]string{
+					"html":  html,
+					"path":  app.currentFile,
+					"title": app.currentFileTitle(),
+				})
+			}
+		}
 	})
 	fileMenu.AddSeparator()
 	fileMenu.AddText("Close Window", keys.CmdOrCtrl("w"), func(_ *menu.CallbackData) {
-		// TODO: close current file / clear content
+		if app.ctx != nil {
+			wailsruntime.EventsEmit(app.ctx, "close-file", nil)
+		}
 	})
 
 	// View menu
 	viewMenu := appMenu.AddSubmenu("View")
 	viewMenu.AddText("Toggle Theme", keys.Key("t"), func(_ *menu.CallbackData) {
-		app.ToggleTheme()
+		theme := app.ToggleTheme()
+		if app.ctx != nil {
+			wailsruntime.EventsEmit(app.ctx, "theme-changed", theme)
+		}
 	})
 
 	return appMenu

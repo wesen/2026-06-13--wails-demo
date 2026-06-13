@@ -139,6 +139,14 @@ func (a *App) GetCurrentFile() string {
 	return a.currentFile
 }
 
+// currentFileTitle returns just the filename portion of the current file path.
+func (a *App) currentFileTitle() string {
+	if a.currentFile == "" {
+		return ""
+	}
+	return filepath.Base(a.currentFile)
+}
+
 // GetRecentFiles returns the list of recently opened file paths.
 func (a *App) GetRecentFiles() []string {
 	return a.recentFiles

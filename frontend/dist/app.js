@@ -1,7 +1,11 @@
 // MarkDown Viewer — Frontend Application Logic
 //
 // This file calls Go methods exposed via Wails bindings and updates the UI.
-// Wails injects window.go into the WebView context at runtime.
+// Wails injects window.go and window.runtime into the WebView context at runtime.
+//
+// Communication patterns:
+//   - JS → Go:  window['go']['main']['App']['MethodName']()  (returns Promise)
+//   - Go → JS:  runtime.EventsOn('event-name', callback)     (Wails events)
 
 // ---- DOM References ----
 const openBtn = document.getElementById('open-btn');
@@ -11,7 +15,7 @@ const dropzone = document.getElementById('dropzone');
 const filenameSpan = document.getElementById('filename');
 const errorDiv = document.getElementById('error');
 
-// ---- Open File Button ----
+// ---- Open File Button (toolbar) ----
 openBtn.addEventListener('click', () => {
     clearError();
     window['go']['main']['App']['OpenFile']()
@@ -25,7 +29,7 @@ openBtn.addEventListener('click', () => {
         });
 });
 
-// ---- Theme Toggle ----
+// ---- Theme Toggle Button (toolbar) ----
 themeBtn.addEventListener('click', () => {
     window['go']['main']['App']['ToggleTheme']()
         .then((theme) => {
@@ -36,16 +40,7 @@ themeBtn.addEventListener('click', () => {
         });
 });
 
-// ---- Keyboard Shortcuts ----
-document.addEventListener('keydown', (e) => {
-    // Ctrl+O (or Cmd+O on Mac) to open file
-    if ((e.ctrlKey || e.metaKey) && e.key === 'o') {
-        e.preventDefault();
-        openBtn.click();
-    }
-});
-
-// ---- Drag and Drop (visual feedback only; Wails handles the event) ----
+// ---- Drag and Drop (visual feedback; Wails handles the actual event) ----
 document.addEventListener('dragover', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -64,12 +59,36 @@ document.addEventListener('drop', (e) => {
     dropzone.classList.remove('drag-over');
 });
 
-// ---- Listen for file-opened events from Go (drag-and-drop) ----
+// ---- Listen for events from Go (menu callbacks, drag-and-drop) ----
+// These events are emitted by the Go backend when:
+//   - Menu > File > Open is clicked (Ctrl+O)
+//   - A file is dragged and dropped onto the window
+//   - Menu > View > Toggle Theme is clicked
+//   - Menu > File > Close Window is clicked
+
 runtime.EventsOn('file-opened', (data) => {
     if (data && data.html) {
         showContent(data.html);
-        filenameSpan.textContent = data.title || '';
+        if (data.title) {
+            filenameSpan.textContent = data.title;
+        }
     }
+});
+
+runtime.EventsOn('file-error', (errMsg) => {
+    showError(errMsg);
+});
+
+runtime.EventsOn('theme-changed', (theme) => {
+    applyTheme(theme);
+});
+
+runtime.EventsOn('close-file', () => {
+    contentDiv.innerHTML = '';
+    contentDiv.style.display = 'none';
+    dropzone.style.display = 'flex';
+    filenameSpan.textContent = 'No file open';
+    clearError();
 });
 
 // ---- Helper: Display Rendered HTML ----
@@ -88,10 +107,10 @@ function showContent(html) {
             }
         });
 
-    // Scroll to the top of the content
+    // Scroll to the top
     document.getElementById('main').scrollTop = 0;
 
-    // Load recent files list
+    // Refresh recent files list
     loadRecentFiles();
 }
 
@@ -125,7 +144,6 @@ function loadRecentFiles() {
                 return;
             }
 
-            // Clear existing list
             list.innerHTML = '';
 
             files.forEach((path) => {
@@ -153,17 +171,14 @@ function loadRecentFiles() {
 }
 
 // ---- Initialization ----
-// Wait for the Wails runtime to be ready before running app logic
 window.addEventListener('DOMContentLoaded', () => {
     const checkReady = setInterval(() => {
         if (window['go'] && window['go']['main']) {
             clearInterval(checkReady);
 
-            // Load the current theme on startup
+            // Load theme on startup
             window['go']['main']['App']['GetTheme']()
-                .then((theme) => {
-                    applyTheme(theme);
-                });
+                .then((theme) => { applyTheme(theme); });
 
             // Load recent files on startup
             loadRecentFiles();
