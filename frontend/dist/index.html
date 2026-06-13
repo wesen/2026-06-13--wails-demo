@@ -15,6 +15,9 @@
         <button id="theme-btn" title="Toggle Theme">🌙 Dark</button>
     </div>
 
+    <!-- Error bar -->
+    <div id="error" style="display:none"></div>
+
     <!-- Main content area -->
     <div id="main">
         <!-- Drop zone: shown when no file is open -->
@@ -36,19 +39,8 @@
         <ul id="recent-list"></ul>
     </div>
 
-    <script>
-    // Wait for the Wails runtime to be ready before loading app logic.
-    // Wails injects window.go and window.runtime after the WebView initializes.
-    window.addEventListener('DOMContentLoaded', () => {
-        const checkReady = setInterval(() => {
-            if (window['go'] && window['go']['main']) {
-                clearInterval(checkReady);
-                const script = document.createElement('script');
-                script.src = 'app.js';
-                document.body.appendChild(script);
-            }
-        }, 50);
-    });
-</script>
+    <!-- Wails runtime (auto-injected in dev mode; needed for EventsOn in production) -->
+    <script src="/wails/runtime.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>

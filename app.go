@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -9,6 +10,9 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
+
+// configDir is the directory for persistent app data.
+const appName = "markdown-viewer"
 
 // App is the main application struct. Its public methods are automatically
 // exposed to the JavaScript frontend via Wails bindings.
@@ -21,10 +25,12 @@ type App struct {
 
 // NewApp creates a new App instance with default values.
 func NewApp() *App {
-	return &App{
+	app := &App{
 		theme:       "light",
 		recentFiles: []string{},
 	}
+	app.loadRecentFiles()
+	return app
 }
 
 // startup is called when the Wails application starts. The context.Context
@@ -37,6 +43,27 @@ func (a *App) startup(ctx context.Context) {
 // shutdown is called when the application is about to quit.
 func (a *App) shutdown(ctx context.Context) {
 	a.saveRecentFiles()
+}
+
+// OnFileDrop is called when the user drops a file onto the application window.
+// Wails v2 calls this when FileDrop is enabled in the application options.
+func (a *App) OnFileDrop(x, y int, paths []string) {
+	for _, path := range paths {
+		ext := strings.ToLower(filepath.Ext(path))
+		if ext == ".md" || ext == ".markdown" || ext == ".mdown" || ext == ".mkd" {
+			html, err := a.openFileAtPath(path)
+			if err != nil {
+				continue
+			}
+			// Emit event to frontend with the rendered HTML
+			runtime.EventsEmit(a.ctx, "file-opened", map[string]string{
+				"html":  html,
+				"path":  path,
+				"title": filepath.Base(path),
+			})
+			return // Open the first valid markdown file
+		}
+	}
 }
 
 // OpenFile shows a native file dialog and returns the rendered HTML.
@@ -151,8 +178,44 @@ func (a *App) addToRecentFiles(path string) {
 	}
 }
 
+// configPath returns the path to the app's config directory.
+func (a *App) configPath() string {
+	configDir, err := os.UserConfigDir()
+	if err != nil {
+		// Fallback to home directory
+		home, _ := os.UserHomeDir()
+		return filepath.Join(home, "."+appName)
+	}
+	return filepath.Join(configDir, appName)
+}
+
+// recentFilesPath returns the path to the recent files JSON file.
+func (a *App) recentFilesPath() string {
+	return filepath.Join(a.configPath(), "recent.json")
+}
+
+// loadRecentFiles reads the recent files list from disk at app creation.
+func (a *App) loadRecentFiles() {
+	path := a.recentFilesPath()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return // No saved file yet — that's fine
+	}
+	var files []string
+	if err := json.Unmarshal(data, &files); err != nil {
+		return // Corrupted file — start fresh
+	}
+	a.recentFiles = files
+}
+
 // saveRecentFiles persists the recent files list to disk.
 func (a *App) saveRecentFiles() {
-	// TODO: Save to a config file (e.g., ~/.markdown-viewer/recent.json)
-	// For now, recent files are lost on app exit.
+	dir := a.configPath()
+	os.MkdirAll(dir, 0755)
+
+	data, err := json.Marshal(a.recentFiles)
+	if err != nil {
+		return
+	}
+	os.WriteFile(a.recentFilesPath(), data, 0644)
 }

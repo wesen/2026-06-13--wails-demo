@@ -92,6 +92,15 @@ body {
     text-overflow: ellipsis;
 }
 
+/* ---- Error Bar ---- */
+#error {
+    padding: 8px 16px;
+    background-color: #82071e;
+    color: #ffffff;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
 /* ---- Main Content Area ---- */
 #main {
     flex: 1;

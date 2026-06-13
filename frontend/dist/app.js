@@ -1,8 +1,7 @@
 // MarkDown Viewer — Frontend Application Logic
 //
 // This file calls Go methods exposed via Wails bindings and updates the UI.
-// Wails injects window.go and window.runtime into the WebView context,
-// but we also load the generated wrapper scripts from wailsjs/ via index.html.
+// Wails injects window.go into the WebView context at runtime.
 
 // ---- DOM References ----
 const openBtn = document.getElementById('open-btn');
@@ -10,9 +9,11 @@ const themeBtn = document.getElementById('theme-btn');
 const contentDiv = document.getElementById('content');
 const dropzone = document.getElementById('dropzone');
 const filenameSpan = document.getElementById('filename');
+const errorDiv = document.getElementById('error');
 
 // ---- Open File Button ----
 openBtn.addEventListener('click', () => {
+    clearError();
     window['go']['main']['App']['OpenFile']()
         .then((html) => {
             if (html) {
@@ -20,7 +21,7 @@ openBtn.addEventListener('click', () => {
             }
         })
         .catch((err) => {
-            console.error('Failed to open file:', err);
+            showError('Failed to open file: ' + err);
         });
 });
 
@@ -44,7 +45,7 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-// ---- Drag and Drop ----
+// ---- Drag and Drop (visual feedback only; Wails handles the event) ----
 document.addEventListener('dragover', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -61,7 +62,14 @@ document.addEventListener('drop', (e) => {
     e.preventDefault();
     e.stopPropagation();
     dropzone.classList.remove('drag-over');
-    // File drop handling via Wails events is configured separately
+});
+
+// ---- Listen for file-opened events from Go (drag-and-drop) ----
+runtime.EventsOn('file-opened', (data) => {
+    if (data && data.html) {
+        showContent(data.html);
+        filenameSpan.textContent = data.title || '';
+    }
 });
 
 // ---- Helper: Display Rendered HTML ----
@@ -69,6 +77,7 @@ function showContent(html) {
     contentDiv.innerHTML = html;
     contentDiv.style.display = 'block';
     dropzone.style.display = 'none';
+    clearError();
 
     // Update the filename display in the toolbar
     window['go']['main']['App']['GetCurrentFile']()
@@ -90,6 +99,18 @@ function showContent(html) {
 function applyTheme(theme) {
     document.body.setAttribute('data-theme', theme);
     themeBtn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+}
+
+// ---- Helper: Show Error ----
+function showError(message) {
+    errorDiv.textContent = message;
+    errorDiv.style.display = 'block';
+}
+
+// ---- Helper: Clear Error ----
+function clearError() {
+    errorDiv.textContent = '';
+    errorDiv.style.display = 'none';
 }
 
 // ---- Helper: Load Recent Files ----
@@ -114,12 +135,13 @@ function loadRecentFiles() {
                 li.title = path;
 
                 li.addEventListener('click', () => {
+                    clearError();
                     window['go']['main']['App']['OpenFileAtPath'](path)
                         .then((html) => {
                             if (html) showContent(html);
                         })
                         .catch((err) => {
-                            console.error('Failed to open recent file:', err);
+                            showError('Failed to open file: ' + err);
                         });
                 });
 
@@ -131,11 +153,20 @@ function loadRecentFiles() {
 }
 
 // ---- Initialization ----
-// Load the current theme on startup
-window['go']['main']['App']['GetTheme']()
-    .then((theme) => {
-        applyTheme(theme);
-    });
+// Wait for the Wails runtime to be ready before running app logic
+window.addEventListener('DOMContentLoaded', () => {
+    const checkReady = setInterval(() => {
+        if (window['go'] && window['go']['main']) {
+            clearInterval(checkReady);
 
-// Load recent files on startup
-loadRecentFiles();
+            // Load the current theme on startup
+            window['go']['main']['App']['GetTheme']()
+                .then((theme) => {
+                    applyTheme(theme);
+                });
+
+            // Load recent files on startup
+            loadRecentFiles();
+        }
+    }, 50);
+});
