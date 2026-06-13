@@ -1,0 +1,19 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "markdown-viewer",
+  "outputfilename": "markdown-viewer",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dev:watcher": "",
+  "frontend:dev:serverUrl": "",
+  "author": {
+    "name": "WAILS-MD-001"
+  },
+  "info": {
+    "companyName": "Demo",
+    "productName": "MarkDown Viewer",
+    "productVersion": "1.0.0",
+    "copyright": "Copyright 2026",
+    "comments": "A Markdown file viewer built with Wails v2 and Go"
+  }
+}
