@@ -17,10 +17,10 @@
 - [x] 3. Download source documents into ticket sources/ folder
 - [x] 4. Create docmgr ticket and diary
 - [x] 5. Set up .gitignore and initial commit
-- [ ] Wire drag-and-drop file opening via Wails FileDrop events
-- [ ] Persist recent files to disk (JSON config)
-- [ ] Add application menu (File > Open, File > Recent, View > Toggle Theme)
-- [ ] Add FileDrop enabled in main.go and OnFileDrop handler in app.go
-- [ ] Polish: loading state, error display, scroll-to-top on file open
-- [ ] Add Chroma dark theme CSS fix for proper dark mode code highlighting
-- [ ] Commit and update diary
+- [x] Wire drag-and-drop file opening via Wails FileDrop events
+- [x] Persist recent files to disk (JSON config)
+- [x] Add application menu (File > Open, File > Recent, View > Toggle Theme)
+- [x] Add FileDrop enabled in main.go and OnFileDrop handler in app.go
+- [x] Polish: loading state, error display, scroll-to-top on file open
+- [x] Add Chroma dark theme CSS fix for proper dark mode code highlighting
+- [x] Commit and update diary

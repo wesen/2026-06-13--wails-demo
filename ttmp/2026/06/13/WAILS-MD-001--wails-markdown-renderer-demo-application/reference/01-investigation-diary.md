@@ -237,3 +237,75 @@ The ES module imports don't work in a vanilla JS Wails frontend because Wails in
 
 - reMarkable upload path: `/ai/2026/06/13/WAILS-MD-001/WAILS-MD-001 Design Guide`
 - Build command: `wails build -s -tags "webkit2_41"`
+
+## Step 4: Polish — File Drop, Persistent Recent Files, App Menu, Error Display
+
+Added drag-and-drop file opening, persistent recent files storage, application menu bar, error display bar, and fixed Chroma dark mode CSS selectors.
+
+### Prompt Context
+
+**User prompt (verbatim):** "continue, it works"
+
+**Assistant interpretation:** The app is working; continue implementing the remaining improvement tasks.
+
+**Inferred user intent:** Polish the application with all the features described in the design doc.
+
+**Commit (code):** 1521d27 — "Add file drop, persistent recent files, app menu, error display, Chroma dark fix"
+
+### What I did
+
+- Added `OnFileDrop` method to app.go — Wails v2 calls this when `DragAndDrop.EnableFileDrop` is true
+- Added `loadRecentFiles`/`saveRecentFiles` with JSON persistence to `~/.config/markdown-viewer/recent.json`
+- Added application menu (File > Open, View > Toggle Theme) with keyboard shortcuts
+- Added `#error` div to index.html with red error bar styling
+- Updated app.js to listen for `file-opened` Wails event (emitted from Go on drag-and-drop)
+- Fixed Chroma CSS: `.chroma.light` → `.chroma`, dark styles wrapped in `[data-theme="dark"]`
+- Simplified index.html: load `/wails/runtime.js` directly instead of dynamic polling
+
+### Why
+
+These features make the app feel like a real desktop application rather than a demo.
+
+### What worked
+
+- Wails `DragAndDrop` option enables native file drop events
+- `runtime.EventsEmit` from Go → `runtime.EventsOn` in JS for drag-and-drop communication
+- `os.UserConfigDir()` returns the proper XDG config directory on Linux
+
+### What didn't work
+
+- The original dynamic script loading (polling for window.go) was replaced with loading `/wails/runtime.js` directly, but `runtime.EventsOn` is only available after that script loads
+
+### What I learned
+
+- Wails v2 provides `DragAndDrop` option that enables `OnFileDrop` callback on bound structs
+- The `runtime.EventsEmit` / `runtime.EventsOn` pair is the Go→JS communication channel for server-initiated events
+- Chroma generates `.chroma.light` and `.chroma.dark` class selectors by default; these must be normalized to `.chroma` for our theming approach
+
+### What was tricky to build
+
+- The Chroma CSS selector mismatch: generated CSS uses `.chroma.light` and `.chroma.dark` but our HTML only has `.chroma` class. Fixed by sed-replacing `.chroma.light` → `.chroma` and `.chroma.dark` → `.chroma` (inside the `[data-theme="dark"]` wrapper).
+
+### What warrants a second pair of eyes
+
+- The `OnFileDrop` method signature and event emission — verify it works end-to-end
+- The Chroma CSS dark mode — verify code blocks render with correct colors in both themes
+
+### What should be done in the future
+
+- Test drag-and-drop with real files
+- Add more menu items (Edit > Copy, View > Zoom)
+- Add scroll position memory per file
+
+### Code review instructions
+
+- Run `wails build -s -tags "webkit2_41"` and launch the app
+- Drag a .md file onto the window — it should open
+- Open a file, close the app, reopen — recent files should persist
+- Toggle dark theme — code blocks should have dark syntax highlighting
+
+### Technical details
+
+- Recent files stored at: `~/.config/markdown-viewer/recent.json`
+- File drop uses: `DragAndDrop.EnableFileDrop: true` + `OnFileDrop` callback
+- Events: Go emits `file-opened` with `{html, path, title}` payload

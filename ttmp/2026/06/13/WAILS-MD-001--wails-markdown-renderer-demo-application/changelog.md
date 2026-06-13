@@ -34,3 +34,13 @@ Step 3: Added Chroma CSS (light+dark), uploaded to reMarkable /ai/2026/06/13/WAI
 
 - /home/manuel/code/wesen/2026-06-13--wails-demo/frontend/dist/chroma.css — Generated Chroma syntax highlighting CSS
 
+
+## 2026-06-13
+
+Step 4: Added file drop, persistent recent files, app menu, error display, Chroma dark fix (commit 1521d27)
+
+### Related Files
+
+- /home/manuel/code/wesen/2026-06-13--wails-demo/app.go — Added OnFileDrop
+- /home/manuel/code/wesen/2026-06-13--wails-demo/main.go — Added DragAndDrop
+
